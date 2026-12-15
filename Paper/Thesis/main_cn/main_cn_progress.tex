@@ -1,0 +1,262 @@
+\documentclass[titlepage,14pt,a4paper]{article}
+
+\usepackage[UTF8,scheme=plain]{ctex}
+
+\usepackage{graphicx}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{latexsym}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{here}
+\usepackage{amsmath}
+\usepackage{bm}
+\usepackage{colortbl}
+\usepackage{indentfirst}
+
+\topmargin=-10mm
+\oddsidemargin=5mm
+\textwidth=150mm
+\textheight=247mm
+
+\makeatletter
+	\renewcommand{\theequation}{% 式番号の付け方
+	\thesection.\arabic{equation}}
+	\@addtoreset{equation}{section}
+
+	\renewcommand{\thefigure}{% 図番号の付け方
+	\thesection.\arabic{figure}}
+	\@addtoreset{figure}{section}
+
+	\renewcommand{\thetable}{% 表番号の付け方
+	\thesection.\arabic{table}}
+	\@addtoreset{table}{section}
+\makeatother
+
+\makeatletter
+\g@addto@macro\normalsize{%
+  \setlength{\abovedisplayskip}{12pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{12pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayshortskip}{6pt plus 2pt minus 2pt}%
+}
+\makeatother
+
+\begin{document}
+    \title{
+        	\vspace*{10mm} \Large
+        	Computer Science and Information Technology Course,\\
+            Department of Science and Engineering,\\
+            Graduate School of Science and Engineering, Saga University\\
+            Master Thesis\\
+        	\vspace*{20mm}
+            \huge{
+                Modeling Unconscious Grip Aperture Control from an Overhead Camera: Toward Semi-Autonomous Prosthetic Hands\\
+            }
+            \vspace*{30mm}
+        }
+    \author{
+        \Large Author : 25742102 XIQING DI\\
+        \Large Supervisor : Professor Osamu Fukuda,\\
+        % \Large Associate Professor Wen Liang Yeoh\\
+    }
+    \date{
+        \vspace*{0mm} \Large
+        Submission : \\
+    }
+
+    \maketitle
+
+    % 目次----------------------------------------------------------------------------------
+    \newpage
+    \setcounter{page}{1}
+    \pagenumbering{roman}
+    \tableofcontents
+
+    % 図の目次----------------------------------------------------------------------------------
+    \newpage
+    \listoffigures
+
+    % 表の目次----------------------------------------------------------------------------------
+    \newpage
+    \listoftables
+
+    % 本文----------------------------------------------------------------------------------
+    % 1章----------------------------------------------------------------------------------
+    \large
+    \newpage
+    \pagenumbering{arabic}
+    \cleardoublepage
+
+    \section{Introduction}
+    \subsection{Research Background}
+    % 现状与为什么研究义手
+    手是人体与外部环境进行交互的重要器官，在物体抓取、操作以及日常活动中发挥着重要作用。上肢缺失不仅会限制患者的日常活动能力，还对其工作、社会参与及生活质量产生负面影响。McDonald 等人~\cite{mcdonald2021} 基于全球疾病负担研究数据估计，2017年全球约有5770万人因创伤而导致肢体缺失。其中东亚和南亚最多，分别约为 1120 万和 970 万。义手作为一种辅助装置，旨在恢复患者部分缺失的手部功能，提高其日常生活的独立性。因此，如何开发具有良好功能性、易用性和自然控制能力的义手，是康复工程与机器人技术领域的重要研究课题。
+
+    % 当前义手的问题 - 认知负荷 控制复杂性
+    尽管近年来义手的机械结构、传感技术及控制方法取得了显著进展，但控制复杂性和认知负荷仍然是影响义手实际使用的重要问题。Resnik 等人~\cite{resnik2019}对美国上肢截肢退伍军人开展的全国调查显示，在 776 名单侧上肢截肢受访者中，约 40\% 在调查时未使用上肢假肢，其中约 7\% 从未使用过。在曾停用过假肢的受访者中，使用繁琐（too much fuss）是常见的停用原因之一。此外，与停用身体驱动式假肢的受访者相比，停用肌电式或混合式假肢的受访者更常提到这一原因。
+
+    % 强调主动 有意识的 连续关注
+    在部分现有的义手控制系统中，使用者需要通过主动产生控制指令来选择抓取手势并调整手指的开合状态。这种控制方式要求使用者有意识地完成原本在人手自然抓取过程中能够自动完成的动作调整。相关研究指出，控制指令的选择与生成可能增加使用者的认知负荷~\cite{lalle2026}。此外，义手的操作还需要使用者投入额外的注意力，以监控和调整抓取动作~\cite{parr2018}。因此，如何在保证抓取功能的同时降低控制复杂性和使用者的认知负荷，仍是当前义手控制领域的重要研究问题。
+    
+    %现有相关研究，例如视觉辅助控制、半自主控制 其他研究者如何解决这些问题？研究人员都做了什么，提出现在GAP,无法像人手一样
+    \subsection{Related Work}
+    现有的肌电义手控制方法大致可分为两类：仅依靠肌电信号的方法，以及在肌电信号基础上融合视觉等其他传感信息的方法。在仅依靠肌电信号的控制中，使用者需要主动产生可区分的肌电信号，以选择抓取手势或控制手指开合~\cite{lalle2026}。为减轻这一操作负担，研究人员将视觉信息引入肌电义手控制，由系统根据目标物体的信息辅助完成部分抓取决策。Ghazaei 等人~\cite{ghazaei2017} 利用卷积神经网络直接由物体图像判别抓取类型；Wang 等人~\cite{wang2022} 提高了抓取类型的识别精度，提高了抓取类型的识别精度；Markovic 等人利用立体视觉自动选择抓取类型与抓取尺寸~\cite{markovic2014}，并将视觉、惯性传感与肌电信号相融合，实现了包括腕部在内的多自由度半自主控制~\cite{markovic2015}；He 等人~\cite{he2019} 在义手上搭载相机进行物体检测，并通过分布式控制系统实时处理图像与肌电信号，以生成抓取指令。
+
+    上述研究多将视觉信息用于抓取类型等离散决策。近年来，也有研究开始利用视觉信息，对接近过程中的义手运动进行连续控制，使其能够随使用者的接近动作同步调整。Vasile 等人~\cite{vasile2025} 指出，以往的半自主控制系统多未考虑接近过程中的连续控制。为此，他们在共享控制框架下，利用安装于义手上的相机，在接近物体的过程中使腕部连续跟随目标物体，并按使用者的意图调整抓取朝向，从而减少了使用者以肘、肩等部位进行的代偿动作。
+    
+    上述方法主要将抓取类型、抓取尺寸或腕部姿态等交由系统辅助决定。本文进一步关注自然抓取中的另一项调节：人在有意识地伸手抓取物体时，通常无需时刻决定手指应张开多少，抓取开度便会随接近动作连续变化。如何利用视觉信息对这种无需逐步有意识操控的开度调节进行建模，是本文要研究的问题。
+    
+    %介绍人手自然抓取机制 启示
+    \subsection{Unconscious Grip Aperture Control in Human Grasping}
+    在自然抓取过程中，人首先确定要抓取的目标，随后在伸手接近目标的同时调整手指开度。以拇指和食指抓取物体为例，两指之间的距离通常先增大，在接触物体前达到最大值，随后逐渐减小，直至手指接触物体。
+    Jeannerod~\cite{jeannerod1984} 发现，手指开合与手部向目标的移动相互协调：手指先张开，并在手部运动进入低速阶段时开始闭合；且无论能否看到自己的手，这一模式均保持不变。
+    Smeets 和 Brenner~\cite{smeets1999} 指出，物体尺寸和运动速度等因素会影响最大开度的大小及其出现时刻。
+    Rand 等人~\cite{rand2006} 在不同伸手速度下考察了开度闭合的控制规律，发现开度闭合的开始主要取决于手到物体的距离，而非运动时间。
+
+    本文所称的“无意识开度调节”，是指人在有意发起抓取后，通常无需时刻决定手指应张开多少，开度便会随接近动作连续调整。上述研究表明，这种调节与手--物距离、接近速度和物体尺寸密切相关，这为利用视觉信息获取上述变量、进而估计抓取开度提供了依据。
+
+    %提出自己的研究方法	如何利用视觉信息模拟这种调整？
+    \subsection{Purpose of This Study}
+    基于上述自然抓取规律，本研究提出一种基于固定俯视相机的抓取开度估计方法。由于自然抓取中的开度调节与手部接近目标的过程相协调，本研究利用视觉同时观测手部与目标物体，以获取两者的相对位置及其随时间的变化。已有视觉辅助义手研究采用过眼镜式~\cite{markovic2014}、头戴式~\cite{wang2022}和义手安装式~\cite{ghazaei2017,he2019,vasile2025}相机。这些相机的视角会随头部或义手运动而改变，因而在根据连续图像分析手部运动时，需要考虑相机自身运动的影响。
+
+    本研究针对桌面抓取任务，将相机固定在工作区域上方，使手部的接近路径与目标物体处于同一视野内，并使各帧图像共享相对于桌面固定的观测视角。这样的布置便于在连续帧中跟踪手部与物体的位置，并根据手--物距离的变化估计接近速度。需要指出的是，固定俯视相机的使用场景存在一定限制，本研究采用这一布置，是为了在可控条件下首先验证开度规律能否由视觉信息建模。在此基础上，本研究将手--物距离、接近速度和物体尺寸作为回归模型的输入，随图像帧更新对抓取开度的估计，从而对自然抓取中无需逐步有意识操控的开度调节进行建模，为未来半自主义手的开度控制提供参考。
+    
+    %研究目的与研究问题	本研究具体要验证什么？
+    \subsection{Research Question}
+    本研究旨在检验，能否利用固定俯视相机获得的手--物距离、接近速度和物体尺寸，对自然抓取中无需逐步有意识操控的开度变化进行建模。具体而言，本文围绕以下三个研究问题展开：
+
+    \begin{itemize}
+        \item \textbf{RQ1}：在不同物体尺寸、初始手--物距离和接近速度下，抓取开度如何随手--物距离变化？
+        \item \textbf{RQ2}：在参与者内离线验证中，采用不同范围历史观测的模型（函数拟合、MLP、LSTM），其开度估计精度有何差异？
+        \item \textbf{RQ3}：在实时图像输入条件下，三种模型能否在抓取动作进行期间以足够的精度和处理速度持续输出开度估计？
+    \end{itemize}
+
+    RQ1 通过分析采集数据中的距离--开度关系回答，结果见第~3.1~节；RQ2 通过离线五折交叉验证回答，结果见第~3.2~节；RQ3 通过实时实验中的估计精度与单帧处理耗时回答，结果见第~3.3~节和第~3.4~节。
+
+    % 第二章
+    \newpage
+    \section{Method}
+    本章介绍抓取开度建模与评价的方法。首先，在固定俯视相机下记录参与者自然抓取三种尺寸立方体的过程，构建包含手–物距离、接近速度、物体尺寸和实测开度的数据集。随后，从图像中逐帧提取上述特征，并对试次进行分段。在此基础上，建立函数拟合、MLP（最近5帧）和 LSTM（完整历史）三种开度预测模型，分别通过参与者内五折交叉验证进行离线评价，并在实时图像输入条件下评价其预测精度与处理耗时。
+
+    \subsection{Participants}
+    本研究共有 3 名健康成年人参加数据采集（男性 2 名、女性 1 名，年龄 20--30 岁，均为右利手），以下记为 P1、P2、P3。所有参与者均无影响手部运动的疾病或损伤，并以右手完成抓取。每名参与者的数据均单独用于建模与评价，即本研究采用参与者内的建模方式，不进行跨参与者的泛化评价。三名参与者均参加了离线数据采集和实时实验。实验前向参与者说明实验内容并取得同意。
+
+    \subsection{Experimental Setup}
+    实验装置由俯视相机、目标物体和一台笔记本电脑组成。相机（Logitech C922 Pro Stream Webcam）镜头朝下固定于实验桌上方约 900~mm 处，以浅色桌面为背景，同时拍摄参与者的手部和目标物体。图像以 30~fps、$640 \times 480$ 像素采集。图像中的距离以 1.2~mm/px 换算成毫米，该系数由立方体边长的实际长度与其像素长度之比求得，换算值为图像平面上的近似值。
+
+    实验装置如图~\ref{fig:setup} 所示。
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{figs/setup.png}
+        \caption{实验装置。俯视相机固定于桌面上方约 900~mm 处，目标物体置于手部初始位置前方约 250--350~mm。}
+        \label{fig:setup}
+    \end{figure}
+
+    目标物体为边长 20、30、40~mm 的立方体，颜色分别为红色、蓝色和黑色，以便根据颜色从图像中检测。物体置于参与者正前方，手部初始位置距物体约 250--350~mm。
+
+    手部关键点由 MediaPipe Hands 检测，物体中心由颜色阈值检测得到，具体方法详见第~2.4~节。检测与模型推理均在笔记本电脑（Intel Core i5-12450H，16~GB 内存，Windows 11）上以 Python 运行。
+
+    \subsection{Data Collection}
+
+    \subsubsection{抓取任务}
+    参与者坐于实验桌前，右手置于目标物体前方的起始位置，拇指与食指保持闭合。随后，参与者以拇指和食指自然抓取桌面上的立方体。实验中只要求参与者以自然方式完成抓取，不对手指开度、开合时机或手部轨迹作任何指示，以便观测其在接近过程中自发形成的开度变化。抓取过程示例如图~\ref{fig:task} 所示。
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth]{figs/task.png}
+        \caption{抓取任务的俯视画面示例。(a) 起始位置，拇指与食指闭合；(b) 手部接近，手指张开；(c) 开度达到最大；(d) 手指闭合并抓住物体。}
+        \label{fig:task}
+    \end{figure}
+
+    为使数据覆盖不同的抓取条件,实验设置了三种不同的数据类型:物体尺寸（20、30、40 mm）、初始手–物距离（约 250–350 mm）和抓取时长（约 1–3 s，代表抓取速度不同）。
+
+    \subsubsection{数据量}
+    每名参与者对每种尺寸的立方体；完成 200 次有效抓取，三种尺寸合计 600 次。
+    每个完整试次由三个阶段构成：动作开始前的静止阶段、手部接近并抓握物体的抓取过程，以及抓住物体后的保持阶段。其中，静止阶段与保持阶段各保留 10 帧，以完整覆盖开度从闭合到张开、再到闭合的变化过程。
+
+    \subsection{Data Processing and Feature Extraction}
+    \label{subsec:features}
+
+    \subsubsection{关键点与开度}
+    手部关键点由 MediaPipe Hands 估计。本研究使用其中三个关键点：拇指尖（关键点 4）、食指尖（关键点 8）和食指掌指关节（关键点 5，以下称食指根部）。在第 $t$ 帧，抓取开度 $d_t$ 定义为拇指尖与食指尖在图像平面上的欧氏距离（图~\ref{fig:features} 中的 $d$）：
+    \begin{equation}
+        d_t = k \, \lVert \bm{p}^{\mathrm{thumb}}_t - \bm{p}^{\mathrm{index}}_t \rVert
+    \end{equation}
+    其中 $k = 1.2$~mm/px 为像素–毫米换算系数。$d_t$ 作为模型的预测目标，不作平滑处理。
+
+    目标物体中心 $\bm{p}^{\mathrm{obj}}$ 根据颜色从图像中检测：按物体颜色在 HSV 空间进行阈值分割，得到物体区域的外接矩形，以其中心作为物体中心。
+
+    \subsubsection{手–物距离}
+    手部位置以食指根部表示。手–物距离 $L_t$ 定义为食指根部与物体中心之间的距离（图~\ref{fig:features} 中的 $L$）：
+    \begin{equation}
+        L_t = k \, \lVert \bm{p}^{\mathrm{MCP}}_t - \bm{p}^{\mathrm{obj}} \rVert
+    \end{equation}
+    选择食指根部而非指尖表示手部位置，是因为指尖位置会随开合动作变化，而食指根部主要反映手部整体的接近运动，可使距离特征与预测目标（开度）相对独立。
+
+    并以试次第一帧的距离 $L_0$ 对距离进行归一化：
+
+    \begin{equation}
+        l_t = L_t / L_0
+    \end{equation}
+    $l_t$ 在试次开始时为 1，随手部接近物体而减小。
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\linewidth]{figs/features.png}
+        \caption{特征示意。$d$ 为拇指尖与食指尖之间的距离（抓取开度），$L$ 为食指根部与物体中心之间的距离（手--物距离）；绿色矩形为检测到的物体区域。}
+        \label{fig:features}
+    \end{figure}
+
+    \subsubsection{接近速度}
+    接近速度 $v_t$ 由最近 5 帧的手–物距离对时间作最小二乘直线拟合，取其斜率：
+    \begin{equation}
+        v_t = \frac{\sum_{i=t-4}^{t} (T_i - \bar{T})(L_i - \bar{L})}{\sum_{i=t-4}^{t} (T_i - \bar{T})^2}
+    \end{equation}
+    其中 $T_i$ 为第 $i$ 帧的时间戳，$\bar{T}$、$\bar{L}$ 为 5 帧的平均值。$v_t$ 的单位为 mm/s。该计算使用当前帧及之前的帧，可以在实时条件下逐帧计算。5 帧拟合可以较好地减小关键点检测抖动对速度的影响。
+
+    \subsubsection{物体尺寸}
+    物体尺寸 $s$ 取立方体的边长（20、30、40~mm）。由于三种立方体颜色不同，实时条件下根据检测到的物体颜色即可确定 $s$。 
+
+    \subsection{Grip Aperture Modeling}
+    本研究比较三种开度预测模型。三者使用相同的输入特征 $(l, v, s)$。其中，$v_t$ 表示当前时刻的接近速度，三种模型均使用同一计算方法得到的 $v_t$。三种模型的区别仅在于归一化距离 $l$ 所利用的历史范围：函数拟合只使用当前帧的 $l_t$，MLP 使用最近 5 帧的 $l_{t-4}, \dots, l_t$，LSTM 使用从试次开始到当前帧的完整序列。通过这一比较，可以考察历史信息对开度预测精度的影响。三种模型的结构如图~\ref{fig:models} 所示。
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth]{figs/model_structure.pdf}
+        \caption{三种开度预测模型的结构。函数拟合只使用当前帧的输入；MLP 使用最近 5 帧的归一化距离及当前帧的速度和尺寸；LSTM 逐帧输入 $\bm{x}_k = (l_k, v_k, s)$，通过隐藏状态 $\bm{h}$ 和细胞状态 $\bm{c}$ 累积从试次开始到当前帧的历史信息。}
+        \label{fig:models}
+    \end{figure}
+
+
+    \subsubsection{函数拟合（Function Approximation）}
+    函数拟合模型假设开度主要由当前时刻的归一化距离决定，并受物体尺寸和接近速度的调节：
+    \begin{equation}
+        \hat{d}_t = f(l_t) + \frac{s - 30}{10}\, g(l_t) + v_t \, h(l_t)
+    \end{equation}
+    其中 $f$、$g$、$h$ 均以三次 B 样条表示，各含 10 个基函数（$l$ 归一化到 $[0,1]$ 后设置 6 个内部节点）。$f$ 描述以 30~mm 为基准的距离–开度关系，$g$ 描述尺寸对该关系的调节，$h$ 描述速度的调节。系数通过最小化加权平均绝对误差（MAE）求得，并加入二阶差分惩罚（$\lambda = 10^{-4}$）以保证曲线平滑。MAE 采用迭代重加权最小二乘法（IRLS）求解。每个试次的权重取其帧数的 $-1/2$ 次方，避免帧数较多的慢速试次在拟合中占比过大。
+
+    \subsubsection{多层感知机（MLP）}
+    MLP 以最近 5 帧的归一化距离 $l_{t-4}, \dots, l_t$ 以及当前帧的速度 $v_t$ 和物体尺寸 $s$ 组成的 7 维向量为输入，输出当前帧的开度：
+    \begin{equation}
+        \hat{d}_t = \mathrm{MLP}\left(l_{t-4}, \dots, l_t,\ v_t,\ s\right)
+    \end{equation}
+
+    网络含两个隐藏层，各 32 个单元，激活函数为 ReLU，隐藏层后加入概率为 0.1 的 Dropout，输出层为单个线性单元。
+
+    \subsubsection{长短期记忆网络（LSTM）}
+    LSTM 每帧输入 $\bm{x}_t = (l_t, v_t, s)$，通过隐藏状态 $\bm{h}$ 和细胞状态 $\bm{c}$ 在帧间传递，累积从试次开始到当前帧的历史信息，再经线性层输出当前帧的开度：
+    \begin{equation}
+        \bm{h}_t, \bm{c}_t = \mathrm{LSTM}\left(\bm{x}_t,\ \bm{h}_{t-1}, \bm{c}_{t-1}\right), \quad \hat{d}_t = \bm{w}^{\top} \bm{h}_t + b
+    \end{equation}
+    其中 $\bm{w}$ 和 $b$ 为线性层的权重与偏置。网络为 1 层、32 个单元的 LSTM，训练时每个试次的序列作为一个整体输入。
+
+    \subsubsection{训练设置}
+    MLP 和 LSTM 训练前，输入中的速度 $v_t$ 和训练目标开度 $d_t$ 均以训练集的均值和标准差进行 z 标准化，以使各量的数值范围相近；预测值再换算回 mm。损失函数为平均绝对误差（MAE），优化器为 Adam，学习率 $10^{-3}$，权重衰减 $10^{-4}$，训练 250 个 epoch，每个试次作为一个 batch。
+
+    % 参考文献
+    \newpage
+    \bibliography{main_cn}
+    \bibliographystyle{ieeetr}
+
+\end{document}

@@ -1,0 +1,250 @@
+\documentclass[titlepage,14pt,a4paper]{article}
+
+
+\usepackage{graphicx}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{latexsym}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{here}
+\usepackage{amsmath}
+\usepackage{bm}
+\usepackage{colortbl}
+\usepackage{indentfirst}
+
+\topmargin=-10mm
+\oddsidemargin=5mm
+\textwidth=150mm
+\textheight=247mm
+
+\makeatletter
+	\renewcommand{\theequation}{
+	\thesection.\arabic{equation}}
+	\@addtoreset{equation}{section}
+
+	\renewcommand{\thefigure}{
+	\thesection.\arabic{figure}}
+	\@addtoreset{figure}{section}
+
+	\renewcommand{\thetable}{
+	\thesection.\arabic{table}}
+	\@addtoreset{table}{section}
+\makeatother
+
+\makeatletter
+\g@addto@macro\normalsize{%
+  \setlength{\abovedisplayskip}{12pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{12pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayshortskip}{6pt plus 2pt minus 2pt}%
+}
+\makeatother
+
+\begin{document}
+    \title{
+        	\vspace*{10mm} \Large
+        	Computer Science and Information Technology Course,\\
+            Department of Science and Engineering,\\
+            Graduate School of Science and Engineering, Saga University\\
+            Master Thesis\\
+        	\vspace*{20mm}
+            \huge{
+                Modeling Unconscious Grip Aperture Control from an Overhead Camera: Toward Semi-Autonomous Prosthetic Hands\\
+            }
+            \vspace*{30mm}
+        }
+    \author{
+        \Large Author : 25742102 XIQING DI\\
+        \Large Supervisor : Professor Osamu Fukuda,\\
+        % \Large Associate Professor Wen Liang Yeoh\\
+    }
+    \date{
+        \vspace*{0mm} \Large
+        Submission : \\
+    }
+
+    \maketitle
+
+    % Contents----------------------------------------------------------------------------------
+    \newpage
+    \setcounter{page}{1}
+    \pagenumbering{roman}
+    \tableofcontents
+
+    % List of figures----------------------------------------------------------------------------------
+    \newpage
+    \listoffigures
+
+    % List of tables----------------------------------------------------------------------------------
+    \newpage
+    \listoftables
+
+    % Main text----------------------------------------------------------------------------------
+    % Chapter 1----------------------------------------------------------------------------------
+    \large
+    \newpage
+    \pagenumbering{arabic}
+    \cleardoublepage
+
+    \section{Introduction}
+    \subsection{Research Background}
+    The hand is an essential organ through which humans interact with their environment, playing a central role in grasping, manipulating objects, and performing daily activities. Upper-limb loss not only restricts a person's ability to carry out daily activities, but also negatively affects work, social participation, and quality of life. Based on data from the Global Burden of Disease study, McDonald et al.~\cite{mcdonald2021} estimated that approximately 57.7 million people worldwide were living with limb loss due to trauma in 2017, with the largest numbers in East Asia and South Asia (approximately 11.2 million and 9.7 million, respectively). Prosthetic hands are assistive devices that aim to restore part of the lost hand function and improve independence in daily life. Developing prosthetic hands with good functionality, usability, and natural control is therefore an important research topic in rehabilitation engineering and robotics.
+
+    Although the mechanical design, sensing technology, and control methods of prosthetic hands have advanced considerably in recent years, control complexity and cognitive load remain major obstacles to their practical use. In a national survey of U.S. veterans with upper-limb amputation, Resnik et al.~\cite{resnik2019} reported that, among 776 respondents with unilateral upper-limb amputation, about 40\% were not using a prosthesis at the time of the survey, and about 7\% had never used one. Among respondents who had abandoned a prosthesis, ``too much fuss'' was one of the common reasons for discontinuation, and this reason was cited more often by those who had abandoned myoelectric or hybrid prostheses than by those who had abandoned body-powered prostheses.
+
+    In some existing prosthetic control systems, users must actively generate control commands to select a grasp type and to open or close the fingers. Such control requires users to consciously perform adjustments that are carried out automatically in natural human grasping. Previous studies have suggested that selecting and generating control commands can increase cognitive load~\cite{lalle2026}, and that operating a prosthesis requires additional attention to monitor and adjust the grasping movement~\cite{parr2018}. Reducing control complexity and cognitive load while maintaining grasping function therefore remains an important research problem in prosthetic hand control.
+
+    \subsection{Related Work}
+    Existing myoelectric prosthetic control methods can be broadly divided into two categories: methods that rely solely on electromyographic (EMG) signals, and methods that combine EMG with other sensory information such as vision. In EMG-only control, users must actively produce distinguishable EMG patterns to select a grasp type or to control finger opening and closing~\cite{lalle2026}. To reduce this burden, researchers have introduced visual information into myoelectric prosthesis control, allowing the system to assist with part of the grasp decision based on information about the target object. Ghazaei et al.~\cite{ghazaei2017} used a convolutional neural network to classify grasp types directly from object images; Wang et al.~\cite{wang2022} improved the accuracy of grasp type recognition; Markovic et al. used stereovision to automatically select the grasp type and grasp size~\cite{markovic2014}, and fused vision, inertial sensing, and EMG to achieve semi-autonomous control of multiple degrees of freedom, including the wrist~\cite{markovic2015}; He et al.~\cite{he2019} mounted a camera on the prosthetic hand for object detection and processed images and EMG signals in real time through a distributed control system to generate grasp commands.
+
+    These studies mainly use visual information for discrete decisions such as grasp type. More recently, some studies have begun to use visual information for continuous control of the prosthesis during the approach, so that the prosthesis adjusts in synchrony with the user's reaching movement. Vasile et al.~\cite{vasile2025} pointed out that previous semi-autonomous systems rarely considered continuous control during the approach. Within a shared-autonomy framework, they used a camera mounted on the prosthesis to make the wrist continuously follow the target object during the approach and to orient it for grasping according to the user's intention, thereby reducing compensatory movements of the elbow and shoulder.
+
+    The above methods mainly delegate the grasp type, grasp size, or wrist orientation to the system. This thesis focuses on another adjustment in natural grasping: when a person consciously reaches for an object, they usually do not need to decide at every moment how wide to open their fingers; instead, the grip aperture changes continuously with the reaching movement. The problem addressed in this thesis is how to model this grip aperture adjustment, which does not require step-by-step conscious control, using visual information.
+
+    \subsection{Unconscious Grip Aperture Control in Human Grasping}
+    In natural grasping, a person first identifies the target and then adjusts the finger opening while reaching toward it. When grasping an object with the thumb and index finger, the distance between the two fingers typically increases first, reaches a maximum before contact, and then gradually decreases until the fingers touch the object.
+    Jeannerod~\cite{jeannerod1984} found that finger opening and closing are coordinated with the transport of the hand toward the target: the fingers first open and then begin to close when the hand movement enters its low-velocity phase, and this pattern is maintained regardless of whether the hand is visible.
+    Smeets and Brenner~\cite{smeets1999} pointed out that factors such as object size and movement speed influence both the magnitude and the timing of the maximum aperture.
+    Rand et al.~\cite{rand2006} examined the control of aperture closure under different reaching speeds and found that the onset of closure depends mainly on the distance between the hand and the object rather than on movement time.
+
+    In this thesis, ``unconscious grip aperture control'' refers to the phenomenon that, once a person has intentionally initiated a grasp, they usually do not need to decide at every moment how wide to open their fingers, and the aperture adjusts continuously with the reaching movement. The studies above indicate that this adjustment is closely related to the hand--object distance, approach velocity, and object size, which provides a basis for obtaining these variables from visual information and predicting the grip aperture from them.
+
+    \subsection{Purpose of This Study}
+    Based on these characteristics of natural grasping, this study proposes a grip aperture prediction method based on a fixed overhead camera. Because grip aperture adjustment in natural grasping is coordinated with the hand's approach to the target, this study observes both the hand and the target object visually to obtain their relative position and its change over time. Previous vision-assisted prosthesis studies have used glasses-mounted~\cite{markovic2014}, head-mounted~\cite{wang2022}, and prosthesis-mounted~\cite{ghazaei2017,he2019,vasile2025} cameras. The viewpoints of these cameras change with head or prosthesis movement, so the camera's own motion must be taken into account when analyzing hand movement from consecutive images.
+
+    For tabletop grasping tasks, this study fixes the camera above the workspace so that the hand's approach path and the target object are in the same field of view, and all frames share a viewpoint fixed relative to the table. This arrangement makes it easy to track the positions of the hand and the object across consecutive frames and to estimate the approach velocity from changes in the hand--object distance. The fixed overhead camera has limitations in its range of applications; this arrangement is adopted to first verify, under controlled conditions, whether the aperture pattern can be modeled from visual information. On this basis, this study uses the hand--object distance, approach velocity, and object size as inputs to regression models that update the grip aperture prediction frame by frame, thereby modeling the grip aperture adjustment in natural grasping that does not require step-by-step conscious control, and providing a reference for future aperture control of semi-autonomous prosthetic hands.
+
+    \subsection{Research Question}
+    This study examines whether the grip aperture changes in natural grasping, which do not require step-by-step conscious control, can be modeled from the hand--object distance, approach velocity, and object size obtained by a fixed overhead camera. Specifically, this thesis addresses the following three research questions:
+
+    \begin{itemize}
+        \item \textbf{RQ1}: How does the grip aperture change with the hand--object distance under different object sizes, initial hand--object distances, and approach velocities?
+        \item \textbf{RQ2}: In within-participant offline validation, how does the prediction accuracy differ among models that use different ranges of past observations (function approximation, MLP, and LSTM)?
+        \item \textbf{RQ3}: With real-time image input, can the three models continuously output aperture predictions during the grasping movement with sufficient accuracy and processing speed?
+    \end{itemize}
+
+    RQ1 is answered by analyzing the distance--aperture relationship in the collected data, with the results given in Section~3.1; RQ2 is answered by offline five-fold cross-validation, with the results given in Section~3.2; RQ3 is answered by the prediction accuracy and per-frame processing time in the real-time experiment, with the results given in Sections~3.3 and 3.4.
+
+    \newpage
+    \section{Method}
+    This chapter describes the methods for modeling and evaluating the grip aperture. First, participants' natural grasping of cubes of three sizes was recorded with a fixed overhead camera to build a dataset containing the hand--object distance, approach velocity, object size, and measured aperture. The features were then extracted frame by frame from the images, and the trials were segmented. On this basis, three aperture prediction models were built: function approximation, an MLP (last 5 frames), and an LSTM (full history). The models were evaluated offline using within-participant five-fold cross-validation, and their prediction accuracy and processing time were evaluated with real-time image input.
+
+    \subsection{Participants}
+    Three healthy adults (two men and one woman, aged 20--30 years, all right-handed) participated in the data collection, referred to below as P1, P2, and P3. None had any disease or injury affecting hand movement, and all performed the grasps with the right hand. Each participant's data were used separately for modeling and evaluation; that is, this study adopted within-participant modeling and did not evaluate generalization across participants. All three participants took part in both the offline data collection and the real-time experiment. The experimental procedure was explained to the participants beforehand, and their consent was obtained.
+
+    \subsection{Experimental Setup}
+    The experimental setup consisted of an overhead camera, a target object, and a laptop computer. The camera (Logitech C922 Pro Stream Webcam) was fixed facing downward approximately 900~mm above the table, capturing both the participant's hand and the target object against a light-colored tabletop. Images were acquired at 30~fps with a resolution of $640 \times 480$ pixels. Distances in the image were converted to millimeters using a factor of 1.2~mm/px, obtained as the ratio of the actual edge length of the cube to its length in pixels; the converted values are approximations on the image plane.
+
+    The experimental setup is shown in Figure~\ref{fig:setup}.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{figs/setup.png}
+        \caption{Experimental setup. The overhead camera was fixed approximately 900~mm above the table, and the target object was placed approximately 250--350~mm in front of the initial hand position.}
+        \label{fig:setup}
+    \end{figure}
+
+    The target objects were cubes with edge lengths of 20, 30, and 40~mm, colored red, blue, and black, respectively, so that they could be detected from the image by color. The object was placed directly in front of the participant, and the initial hand position was approximately 250--350~mm from the object.
+
+    Hand keypoints were detected with MediaPipe Hands, and the object center was detected by color thresholding; the details are described in Section~2.4. Detection and model inference were run in Python on a laptop computer (Intel Core i5-12450H, 16~GB RAM, Windows 11).
+
+    \subsection{Data Collection}
+
+    \subsubsection{Grasping Task}
+    Participants sat at the table with the right hand placed at the starting position in front of the target object, with the thumb and index finger closed. They then grasped the cube on the table naturally with the thumb and index finger. Participants were only asked to grasp in a natural manner; no instructions were given regarding finger aperture, the timing of opening and closing, or the hand trajectory, so that the aperture changes that arise spontaneously during the approach could be observed. An example of the grasping process is shown in Figure~\ref{fig:task}.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth]{figs/task.png}
+        \caption{Example overhead frames of the grasping task. (a) Starting position with the thumb and index finger closed; (b) the hand approaches and the fingers open; (c) the aperture reaches its maximum; (d) the fingers close and grasp the object.}
+        \label{fig:task}
+    \end{figure}
+
+    To cover different grasping conditions, three data types were set in the experiment: object size (20, 30, and 40~mm), initial hand--object distance (approximately 250--350~mm), and grasp duration (approximately 1--3~s, representing different grasping speeds).
+
+    \subsubsection{Amount of Data}
+    Each participant completed 200 valid grasps for each cube size, for a total of 600 grasps across the three sizes.
+    Each complete trial consisted of three phases: a stationary phase before movement onset, the grasping phase in which the hand approaches and grasps the object, and a holding phase after the object has been grasped. Ten frames were retained for each of the stationary and holding phases, so that each trial fully covers the change in aperture from closed to open and back to closed.
+
+    \subsection{Data Processing and Feature Extraction}
+    \label{subsec:features}
+
+    \subsubsection{Keypoints and Grip Aperture}
+    Hand keypoints were estimated with MediaPipe Hands. Three keypoints were used: the thumb tip (keypoint 4), the index fingertip (keypoint 8), and the index finger metacarpophalangeal joint (keypoint 5, hereafter the index finger base). At frame $t$, the grip aperture $d_t$ is defined as the Euclidean distance between the thumb tip and the index fingertip on the image plane ($d$ in Figure~\ref{fig:features}):
+    \begin{equation}
+        d_t = k \, \lVert \bm{p}^{\mathrm{thumb}}_t - \bm{p}^{\mathrm{index}}_t \rVert
+    \end{equation}
+    where $k = 1.2$~mm/px is the pixel-to-millimeter conversion factor. $d_t$ is the prediction target of the models and is not smoothed.
+
+    The target object center $\bm{p}^{\mathrm{obj}}$ is detected from the image by color: the image is thresholded in HSV space according to the object color, the bounding rectangle of the object region is obtained, and its center is taken as the object center.
+
+    \subsubsection{Hand--Object Distance}
+    The hand position is represented by the index finger base. The hand--object distance $L_t$ is defined as the distance between the index finger base and the object center ($L$ in Figure~\ref{fig:features}):
+    \begin{equation}
+        L_t = k \, \lVert \bm{p}^{\mathrm{MCP}}_t - \bm{p}^{\mathrm{obj}} \rVert
+    \end{equation}
+    The index finger base is used instead of a fingertip because the fingertip position changes with finger opening and closing, whereas the index finger base mainly reflects the approach movement of the whole hand, making the distance feature relatively independent of the prediction target (aperture).
+
+    The distance is normalized by the distance $L_0$ in the first frame of the trial:
+    \begin{equation}
+        l_t = L_t / L_0
+    \end{equation}
+    $l_t$ equals 1 at the start of the trial and decreases as the hand approaches the object.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\linewidth]{figs/features.png}
+        \caption{Illustration of the features. $d$ is the distance between the thumb tip and the index fingertip (grip aperture), and $L$ is the distance between the index finger base and the object center (hand--object distance). The green rectangle indicates the detected object region.}
+        \label{fig:features}
+    \end{figure}
+
+    \subsubsection{Approach Velocity}
+    The approach velocity $v_t$ is the slope of a least-squares line fitted to the hand--object distance over time in the last 5 frames:
+    \begin{equation}
+        v_t = \frac{\sum_{i=t-4}^{t} (T_i - \bar{T})(L_i - \bar{L})}{\sum_{i=t-4}^{t} (T_i - \bar{T})^2}
+    \end{equation}
+    where $T_i$ is the timestamp of frame $i$, and $\bar{T}$ and $\bar{L}$ are the means over the 5 frames. $v_t$ is expressed in mm/s. Because the calculation uses only the current and previous frames, it can be computed frame by frame in real time. Fitting over 5 frames reduces the effect of keypoint detection jitter on the velocity.
+
+    \subsubsection{Object Size}
+    The object size $s$ is the edge length of the cube (20, 30, or 40~mm). Because the three cubes have different colors, $s$ can be determined from the detected object color in real time.
+
+    \subsection{Grip Aperture Modeling}
+    This study compares three aperture prediction models. All three use the same input features $(l, v, s)$, and all use $v_t$, the approach velocity at the current time, computed by the same method. The models differ only in the range of history of the normalized distance $l$ that they use: function approximation uses only the current $l_t$, the MLP uses the last 5 frames $l_{t-4}, \dots, l_t$, and the LSTM uses the full sequence from the start of the trial to the current frame. This comparison makes it possible to examine the effect of historical information on aperture prediction accuracy. The structures of the three models are shown in Figure~\ref{fig:models}.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth]{figs/model_structure.pdf}
+        \caption{Structures of the three aperture prediction models. Function approximation uses only the input of the current frame; the MLP uses the normalized distances of the last 5 frames together with the current velocity and object size; the LSTM receives $\bm{x}_k = (l_k, v_k, s)$ at each frame and accumulates historical information from the start of the trial to the current frame through the hidden state $\bm{h}$ and cell state $\bm{c}$.}
+        \label{fig:models}
+    \end{figure}
+
+    \subsubsection{Function Approximation}
+    The function approximation model assumes that the aperture is determined mainly by the normalized distance at the current time and is modulated by the object size and approach velocity:
+    \begin{equation}
+        \hat{d}_t = f(l_t) + \frac{s - 30}{10}\, g(l_t) + v_t \, h(l_t)
+    \end{equation}
+    where $f$, $g$, and $h$ are each represented by cubic B-splines with 10 basis functions (with 6 interior knots after scaling $l$ to $[0,1]$). $f$ describes the distance--aperture relationship for the 30~mm reference cube, $g$ describes the modulation of this relationship by object size, and $h$ describes the modulation by velocity. The coefficients are obtained by minimizing the weighted mean absolute error (MAE) with a second-order difference penalty ($\lambda = 10^{-4}$) to keep the curves smooth. The MAE is minimized by iteratively reweighted least squares (IRLS). Each trial is weighted by its number of frames raised to the power of $-1/2$, to prevent slow trials with many frames from dominating the fit.
+
+    \subsubsection{Multilayer Perceptron (MLP)}
+    The MLP takes as input a 7-dimensional vector consisting of the normalized distances of the last 5 frames $l_{t-4}, \dots, l_t$, together with the current velocity $v_t$ and object size $s$, and outputs the aperture at the current frame:
+    \begin{equation}
+        \hat{d}_t = \mathrm{MLP}\left(l_{t-4}, \dots, l_t,\ v_t,\ s\right)
+    \end{equation}
+    The network has two hidden layers of 32 units each with ReLU activation, followed by dropout with a probability of 0.1, and a single linear output unit.
+
+    \subsubsection{Long Short-Term Memory (LSTM)}
+    The LSTM receives $\bm{x}_t = (l_t, v_t, s)$ at each frame, passes the hidden state $\bm{h}$ and cell state $\bm{c}$ between frames to accumulate historical information from the start of the trial to the current frame, and outputs the aperture at the current frame through a linear layer:
+    \begin{equation}
+        \bm{h}_t, \bm{c}_t = \mathrm{LSTM}\left(\bm{x}_t,\ \bm{h}_{t-1}, \bm{c}_{t-1}\right), \quad \hat{d}_t = \bm{w}^{\top} \bm{h}_t + b
+    \end{equation}
+    where $\bm{w}$ and $b$ are the weights and bias of the linear layer. The network is a single-layer LSTM with 32 units, and during training the sequence of each trial is input as a whole.
+
+    \subsubsection{Training Settings}
+    Before training the MLP and LSTM, the input velocity $v_t$ and the target aperture $d_t$ were z-standardized using the mean and standard deviation of the training set so that the variables have similar numerical ranges; the predictions were converted back to mm. The loss function was the mean absolute error (MAE), the optimizer was Adam with a learning rate of $10^{-3}$ and a weight decay of $10^{-4}$, and the models were trained for 250 epochs with each trial as one batch.
+
+    % References
+    \newpage
+    \bibliography{main_cn}
+    \bibliographystyle{ieeetr}
+
+\end{document}

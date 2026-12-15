@@ -1,0 +1,4 @@
+\contentsline {figure}{\numberline {2.1}{\ignorespaces 实验装置。俯视相机固定于桌面上方约 900\hspace {0.25em plus 0.125em minus 0.08em}\ignorespaces mm 处，目标物体置于手部初始位置前方约 250--350\hspace {0.25em plus 0.125em minus 0.08em}\ignorespaces mm。}}{3}{}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces 抓取任务的俯视画面示例。(a) 起始位置，拇指与食指闭合；(b) 手部接近，手指张开；(c) 开度达到最大；(d) 手指闭合并抓住物体。}}{4}{}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces 特征示意。$d$ 为拇指尖与食指尖之间的距离（抓取开度），$L$ 为食指根部与物体中心之间的距离（手--物距离）；绿色矩形为检测到的物体区域。}}{5}{}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces 三种开度预测模型的结构。函数拟合只使用当前帧的输入；MLP 使用最近 5 帧的归一化距离及当前帧的速度和尺寸；LSTM 逐帧输入 $\bm {x}_k = (l_k, v_k, s)$，通过隐藏状态 $\bm {h}$ 和细胞状态 $\bm {c}$ 累积从试次开始到当前帧的历史信息。}}{6}{}%

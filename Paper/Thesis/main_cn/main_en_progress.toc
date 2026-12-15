@@ -1,0 +1,22 @@
+\contentsline {section}{\numberline {1}Introduction}{1}{}%
+\contentsline {subsection}{\numberline {1.1}Research Background}{1}{}%
+\contentsline {subsection}{\numberline {1.2}Related Work}{1}{}%
+\contentsline {subsection}{\numberline {1.3}Unconscious Grip Aperture Control in Human Grasping}{2}{}%
+\contentsline {subsection}{\numberline {1.4}Purpose of This Study}{2}{}%
+\contentsline {subsection}{\numberline {1.5}Research Question}{3}{}%
+\contentsline {section}{\numberline {2}Method}{4}{}%
+\contentsline {subsection}{\numberline {2.1}Participants}{4}{}%
+\contentsline {subsection}{\numberline {2.2}Experimental Setup}{4}{}%
+\contentsline {subsection}{\numberline {2.3}Data Collection}{5}{}%
+\contentsline {subsubsection}{\numberline {2.3.1}Grasping Task}{5}{}%
+\contentsline {subsubsection}{\numberline {2.3.2}Amount of Data}{6}{}%
+\contentsline {subsection}{\numberline {2.4}Data Processing and Feature Extraction}{6}{}%
+\contentsline {subsubsection}{\numberline {2.4.1}Keypoints and Grip Aperture}{6}{}%
+\contentsline {subsubsection}{\numberline {2.4.2}Hand--Object Distance}{6}{}%
+\contentsline {subsubsection}{\numberline {2.4.3}Approach Velocity}{7}{}%
+\contentsline {subsubsection}{\numberline {2.4.4}Object Size}{7}{}%
+\contentsline {subsection}{\numberline {2.5}Grip Aperture Modeling}{8}{}%
+\contentsline {subsubsection}{\numberline {2.5.1}Function Approximation}{8}{}%
+\contentsline {subsubsection}{\numberline {2.5.2}Multilayer Perceptron (MLP)}{9}{}%
+\contentsline {subsubsection}{\numberline {2.5.3}Long Short-Term Memory (LSTM)}{9}{}%
+\contentsline {subsubsection}{\numberline {2.5.4}Training Settings}{9}{}%

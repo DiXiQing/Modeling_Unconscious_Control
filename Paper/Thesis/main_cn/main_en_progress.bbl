@@ -1,0 +1,42 @@
+\begin{thebibliography}{10}
+
+\bibitem{mcdonald2021}
+C.~L. McDonald, S.~Westcott-McCoy, M.~R. Weaver, {\em et~al.}, ``Global prevalence of traumatic non-fatal limb amputation,'' {\em Prosthetics and Orthotics International}, vol.~45, no.~2, pp.~105--114, 2021.
+
+\bibitem{resnik2019}
+L.~Resnik, S.~Ekerholm, M.~Borgia, and M.~A. Clark, ``A national study of veterans with major upper limb amputation: Survey methods, participants, and summary findings,'' {\em PLOS ONE}, vol.~14, no.~3, p.~e0213578, 2019.
+
+\bibitem{lalle2026}
+A.~Lalle, S.~Migliore, J.~Stevenson, E.~Bell, M.~Pradeep, D.~Gunnell, S.~Bennett, V.~Rivera, P.~Smith, M.~Dombrowski, J.~Sparkman, and I.~Manero, Albert, ``Multigesture electromyographic control complexity in upper limb prostheses actuated via single sensor input contraction magnitude: Qualitative study for evaluating performance and cognitive load,'' {\em JMIR Rehabilitation and Assistive Technologies}, vol.~13, p.~e88528, 2026.
+
+\bibitem{parr2018}
+J.~V.~V. Parr, S.~J. Vine, N.~R. Harrison, and G.~Wood, ``Examining the spatiotemporal disruption to gaze when using a myoelectric prosthetic hand,'' {\em Journal of Motor Behavior}, vol.~50, no.~4, pp.~416--425, 2018.
+
+\bibitem{ghazaei2017}
+G.~Ghazaei, A.~Alameer, P.~Degenaar, G.~Morgan, and K.~Nazarpour, ``Deep learning-based artificial vision for grasp classification in myoelectric hands,'' {\em Journal of Neural Engineering}, vol.~14, no.~3, p.~036025, 2017.
+
+\bibitem{wang2022}
+S.~Wang, J.~Zheng, Z.~Huang, X.~Zhang, V.~Prado~da Fonseca, B.~Zheng, and X.~Jiang, ``Integrating computer vision to prosthetic hand control with {sEMG}: Preliminary results in grasp classification,'' {\em Frontiers in Robotics and AI}, vol.~9, p.~948238, 2022.
+
+\bibitem{markovic2014}
+M.~Markovic, S.~Dosen, C.~Cipriani, D.~Popovic, and D.~Farina, ``Stereovision and augmented reality for closed-loop control of grasping in hand prostheses,'' {\em Journal of Neural Engineering}, vol.~11, no.~4, p.~046001, 2014.
+
+\bibitem{markovic2015}
+M.~Markovic, S.~Dosen, D.~Popovic, B.~Graimann, and D.~Farina, ``Sensor fusion and computer vision for context-aware control of a multi degree-of-freedom prosthesis,'' {\em Journal of Neural Engineering}, vol.~12, no.~6, p.~066022, 2015.
+
+\bibitem{he2019}
+Y.~He, R.~Shima, O.~Fukuda, N.~Bu, N.~Yamaguchi, and H.~Okumura, ``Development of distributed control system for vision-based myoelectric prosthetic hand,'' {\em IEEE Access}, vol.~7, pp.~54542--54549, 2019.
+
+\bibitem{vasile2025}
+F.~Vasile, E.~Maiettini, G.~Pasquale, N.~Boccardo, and L.~Natale, ``Continuous wrist control on the {Hannes} prosthesis: A vision-based shared autonomy framework,'' in {\em Proc. IEEE International Conference on Robotics and Automation (ICRA)}, pp.~15107--15113, 2025.
+
+\bibitem{jeannerod1984}
+M.~Jeannerod, ``The timing of natural prehension movements,'' {\em Journal of Motor Behavior}, vol.~16, no.~3, pp.~235--254, 1984.
+
+\bibitem{smeets1999}
+J.~B.~J. Smeets and E.~Brenner, ``A new view on grasping,'' {\em Motor Control}, vol.~3, no.~3, pp.~237--271, 1999.
+
+\bibitem{rand2006}
+M.~K. Rand, L.~M. Squire, and G.~E. Stelmach, ``Effect of speed manipulation on the control of aperture closure during reach-to-grasp movements,'' {\em Experimental Brain Research}, vol.~174, no.~1, pp.~74--85, 2006.
+
+\end{thebibliography}
