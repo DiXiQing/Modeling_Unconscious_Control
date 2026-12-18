@@ -1,0 +1,33 @@
+{
+  "segment": 8,
+  "start_row": 997,
+  "end_row": 1040,
+  "onset_row": 1004,
+  "peak_row": 1013,
+  "closure_confirmed_row": 1033,
+  "near_rows": [
+    1022,
+    1054
+  ],
+  "source_start_frame": 997,
+  "source_end_frame": 1040,
+  "frames": 44,
+  "pre_action_frames": 7,
+  "post_closure_frames": 7,
+  "duration_s": 1.465598012937468,
+  "distance_column": "index_mcp_object_distance_mm",
+  "aperture_column": "finger_width_mm",
+  "unit": "mm",
+  "mm_per_px": 1.2,
+  "review_flags": [],
+  "relative_folder": "20261101_212540",
+  "validation": {
+    "csv_rows": 44,
+    "image_frames": 61,
+    "decoded_video_frames": 61,
+    "original_fields_preserved": true,
+    "image_bytes_preserved": true
+  },
+  "trial_name": "20261101_212540",
+  "original_folder_name": "grasp_008"
+}

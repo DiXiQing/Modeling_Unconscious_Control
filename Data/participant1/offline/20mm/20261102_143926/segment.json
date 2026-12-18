@@ -1,0 +1,32 @@
+{
+  "segment": 4,
+  "start_row": 598,
+  "end_row": 684,
+  "onset_row": 606,
+  "peak_row": 637,
+  "closure_confirmed_row": 676,
+  "near_rows": [
+    651,
+    706
+  ],
+  "source_start_frame": 598,
+  "source_end_frame": 684,
+  "frames": 87,
+  "pre_action_frames": 8,
+  "post_closure_frames": 8,
+  "duration_s": 2.9039360269523247,
+  "distance_column": "index_mcp_object_distance_mm",
+  "aperture_column": "finger_width_mm",
+  "unit": "mm",
+  "mm_per_px": 1.2,
+  "review_flags": [],
+  "trial_name": "20261102_143926",
+  "relative_folder": "20261102_143926",
+  "validation": {
+    "csv_rows": 87,
+    "image_frames": 104,
+    "decoded_video_frames": 104,
+    "original_fields_preserved": true,
+    "image_bytes_preserved": true
+  }
+}
